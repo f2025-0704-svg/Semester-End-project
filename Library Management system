@@ -1,0 +1,145 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <algorithm>
+using namespace std;
+
+struct Book {
+    int id;
+    string name;
+    bool issued;
+};
+
+vector<Book> books;
+
+void addBook();
+void displayBooks();
+void issueBook();
+void saveToFile();
+void loadFromFile();
+void sortBooks();
+
+int main() {
+    int choice;
+    loadFromFile();   
+
+    while (true) {
+        cout << "--- Library Management System ---"<<endl;
+        cout << "1. Add Book"<<endl;
+        cout << "2. Display Books"<<endl;
+        cout << "3. Issue Book"<<endl;
+        cout << "4. Sort Books by ID"<<endl;
+        cout << "5. Save & Exit"<<endl;
+        cout << "Enter choice: "<<endl;
+        cin >> choice;
+
+        switch (choice) { 
+            case 1:
+          cout << "Enter 1 to add books"<<endl;
+
+            addBook(); break;
+            case 2:
+           cout << "Enter 2 to add displaybooks"<<endl;
+
+            displayBooks(); break;
+            case 3: 
+             cout << "Enter 3 to add issuebooks"<<endl;
+
+            issueBook(); break;
+            case 4:
+         cout << "Enter 4 to add sortbooks"<<endl;
+    
+            sortBooks(); break;
+            case 5:
+                saveToFile();
+                cout << "Data saved. Exiting...\n";
+                return 0;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    }
+}
+
+
+void addBook() {
+    Book b;
+    cout << "Enter Book ID: ";
+    cin >> b.id;
+    cout << "Enter Book Name: ";
+    cin >> b.name;
+
+    b.issued = false;
+    books.push_back(b);
+
+    cout << "Book added successfully.\n";
+}
+
+void displayBooks() {
+    if (books.empty()) {
+        cout << "No books available.\n";
+        return;
+    }
+
+    for (int i = 0; i < books.size(); i++) {
+        cout << "\nID: " << books[i].id;
+        cout << "\nName: " << books[i].name;
+        cout << "\nStatus: ";
+        if (books[i].issued)
+            cout << "Issued\n";
+        else
+            cout << "Available\n";
+    }
+}
+
+void issueBook() {
+    int id;
+    cout << "Enter Book ID to issue: ";
+    cin >> id;
+
+    for (int i = 0; i < books.size(); i++) {
+        if (books[i].id == id) {
+            if (books[i].issued) {
+                cout << "Book already issued.\n";
+     } else {
+    books[i].issued = true;
+          cout << "Book issued successfully.\n";
+            }
+ return;
+        }
+    }
+    cout << "Book not found.\n";
+}
+
+void sortBooks() {
+    sort(books.begin(), books.end(),
+         [](Book a, Book b) {
+             return a.id < b.id;
+         });
+    cout << "Books sorted by ID.\n";
+}
+
+
+void saveToFile() {
+    ofstream fout("library.txt");
+
+    for (int i = 0; i < books.size(); i++) {
+        fout << books[i].id << endl;
+        fout << books[i].name << endl;
+        fout << books[i].issued << endl;
+    }
+    fout.close();
+}
+
+void loadFromFile() {
+    ifstream fin("library.txt");
+    if (!fin)
+        return;
+
+    Book b;
+    while (fin >> b.id) {
+        fin >> b.name;
+        fin >> b.issued;
+        books.push_back(b);
+    }
+    fin.close();
+}
